@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Для тебя</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+html,body{margin:0;height:100%;background:#000;color:#fff;font-family:ui-monospace,Menlo,Consolas,monospace;overflow:hidden}
+#start{padding:28vh 20px 0;line-height:1.9;font-size:15px}
+.sys{color:#e0385f}.ok{color:#5ee68a}
+button{margin-top:20px;background:#8c0022;color:#fff;border:1px solid #e0385f;padding:16px 26px;font:700 15px inherit;font-family:inherit;letter-spacing:2px}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:none}
+</style>
+</head>
+<body>
+<div id="start">
+  <div class="sys">[system] Запускаю сердце...</div>
+  <div>[status] <span class="ok">READY</span></div>
+  <p><i>&gt; Секретное сообщение для тебя, открой его</i></p>
+  <button>🔒 СЕКРЕТНОЕ СООБЩЕНИЕ</button>
+</div>
+<canvas></canvas>
+<script>
+// Меняйте текст здесь
+const FINAL = "Ты — моё всё 🤍";
+const WORDS = ["Я тебя люблю","I love you","Te amo","Ti amo","Je t'aime","Ich liebe dich","愛してる","사랑해","我爱你","Kocham cię","Seni seviyorum","Я тебе кохаю"];
+
+const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
+const start = document.getElementById('start'), c = document.querySelector('canvas'), x = c.getContext('2d');
+
+start.parentElement.onclick = function open() {
+  this.onclick = null;
+  start.style.display = 'none'; c.style.display = 'block';
+  const W = innerWidth, H = innerHeight, d = devicePixelRatio || 1;
+  c.width = W*d; c.height = H*d; x.scale(d,d);
+  const s = W/36, N = 70;
+  const pts = Array.from({length:N},(_,i)=>{
+    const t = i/N*Math.PI*2;
+    return [W/2 + s*16*Math.sin(t)**3*0.95,
+            H*0.45 - s*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))];
+  }).sort(()=>Math.random()-.5);
+  let i = 0;
+  x.textAlign = 'center';
+  const timer = setInterval(()=>{
+    if (i < N) {
+      const [px,py] = pts[i];
+      x.fillStyle = '#e0334f'; x.font = `bold ${10+Math.random()*4}px sans-serif`;
+      x.fillText(WORDS[i%WORDS.length], px, py); i++;
+      tg?.HapticFeedback?.impactOccurred('light');
+    } else {
+      clearInterval(timer);
+      x.fillStyle = '#fff'; x.font = 'bold 22px sans-serif';
+      x.fillText(FINAL, W/2, H*0.45);
+    }
+  }, 90);
+};
+</script>
+</body>
+</html>
