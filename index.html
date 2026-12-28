@@ -22,6 +22,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:none}
   <p><i>&gt; Секретное сообщение для тебя, открой его</i></p>
   <button>🔒 СЕКРЕТНОЕ СООБЩЕНИЕ</button>
 </div>
+<audio src="music.mp3" loop preload="auto"></audio>
 <canvas></canvas>
 <div id="letter"></div>
 <script>
@@ -40,6 +41,7 @@ const start = document.getElementById('start'), c = document.querySelector('canv
 
 start.parentElement.onclick = async function open() {
   this.onclick = null;
+  document.querySelector('audio').play().catch(()=>{});
   start.style.display = 'none'; c.style.display = 'block';
   c.getAnimations().forEach(a => a.cancel());
   const W = innerWidth, H = innerHeight, d = devicePixelRatio || 1;
