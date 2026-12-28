@@ -12,6 +12,7 @@ html,body{margin:0;height:100%;background:#000;color:#fff;font-family:ui-monospa
 .sys{color:#e0385f}.ok{color:#5ee68a}
 button{margin-top:20px;background:#8c0022;color:#fff;border:1px solid #e0385f;padding:16px 26px;font:700 15px inherit;font-family:inherit;letter-spacing:2px}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:none}
+#letter{position:fixed;inset:0;display:none;box-sizing:border-box;padding:12vh 24px 40px;overflow-y:auto;white-space:pre-wrap;font:19px/1.6 DotGothic16,monospace;color:#fff}
 </style>
 </head>
 <body>
@@ -22,8 +23,16 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:none}
   <button>🔒 СЕКРЕТНОЕ СООБЩЕНИЕ</button>
 </div>
 <canvas></canvas>
+<div id="letter"></div>
 <script>
 // Меняйте текст здесь
+const LETTER = `Привет, любовь моя 🤍
+
+Мне хотелось сказать это не совсем обычным способом.
+
+Спасибо, что ты рядом. С тобой даже самый простой день становится теплее.
+
+Я тебя очень люблю.`;
 const WORDS = ["Я тебя люблю","I love you","Te amo","Ti amo","Je t'aime","Ich liebe dich","愛してる","Я тебе кохаю","люблю","love"];
 
 const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
@@ -32,6 +41,7 @@ const start = document.getElementById('start'), c = document.querySelector('canv
 start.parentElement.onclick = async function open() {
   this.onclick = null;
   start.style.display = 'none'; c.style.display = 'block';
+  c.getAnimations().forEach(a => a.cancel());
   const W = innerWidth, H = innerHeight, d = devicePixelRatio || 1;
   c.width = W*d; c.height = H*d; x.scale(d,d);
   const k = Math.min(W/2.4, H/2.8), cx = W/2, cy = H*0.47;
@@ -75,12 +85,61 @@ start.parentElement.onclick = async function open() {
     }
     if (i >= words.length) {
       clearInterval(timer);
+      setTimeout(showLetter, 5000);
       c.animate([{transform:'scale(1)'},{transform:'scale(1.06)'},{transform:'scale(1)'},{transform:'scale(1.04)'},{transform:'scale(1)'},{transform:'scale(1)'}],
                 {duration:1300, iterations:Infinity});
       tg?.HapticFeedback?.impactOccurred('medium');
     }
   }, 100);
 };
+
+function showLetter() {
+  c.style.display = 'none';
+  const el = document.getElementById('letter'), chars = [...LETTER];
+  el.style.display = 'block';
+  let i = 0;
+  const t = setInterval(()=>{
+    el.textContent += chars[i++];
+    el.scrollTop = el.scrollHeight;
+    if (i >= chars.length) { clearInterval(t); setTimeout(showHug, 4000); }
+  }, 90);
+}
+
+function showHug() {
+  document.getElementById('letter').style.display = 'none';
+  c.style.display = 'block';
+  const W = innerWidth, H = innerHeight, p = Math.max(4, Math.floor(W/48));
+  const COL = {h:'#f4e3a1', g:'#0d0d12', s:'#ffd2b0', e:'#222', b:'#17171c', r:'#e0335f', d:'#445', k:'#888'};
+  const HIM = ['..hhhh..','.hhhhhh.','.hssses.','..ssss..','..bbbb..','.bbbbbb.','.sbbbbs.','..bbbb..'];
+  const HER = ['..gggg..','.gggggg.','ggsesggg','gg.sssgg','ggrrrrgg','ggrrrrsg','gsrrrrgg','grrrrrrg'];
+  const LEGS = [['..d..d..','.d....d.','kk....kk'],['...dd...','...dd...','...kkk..']];
+  const HEART = ['.rr.rr.','rrrrrrr','rrrrrrr','.rrrrr.','..rrr..','...r...'];
+  const draw = (map, px, py, flip) => map.forEach((row,j) => [...row].forEach((ch,i) => {
+    if (ch === '.') return;
+    x.fillStyle = COL[ch];
+    x.fillRect(px + (flip ? row.length-1-i : i)*p, py + j*p, p, p);
+  }));
+  const y = H*0.5, meet = W/2 - 7*p, from = -8*p;
+  let f = 0;
+  x.shadowBlur = 0;
+  const t = setInterval(()=>{
+    x.fillStyle = '#c9b8e8'; x.fillRect(0,0,W,H);
+    const q = Math.min(f/60, 1), left = from + (meet-from)*q, right = W - left - 8*p;
+    const legs = LEGS[q < 1 ? Math.floor(f/4)%2 : 1];
+    draw(HIM.concat(legs), left, y);
+    draw(HER, right, y);
+    draw(legs, right, y + 8*p, true);
+    if (q === 1) {
+      x.fillStyle = COL.b; x.fillRect(left+5*p, y+5*p, 7*p, p);
+      x.fillStyle = COL.s; x.fillRect(left+12*p, y+5*p, p, p);
+      x.fillStyle = COL.r; x.fillRect(right-2*p, y+6*p, 6*p, p);
+      x.fillStyle = COL.s; x.fillRect(right-3*p, y+6*p, p, p);
+      draw(HEART, W/2 - 3.5*p, y - (9 + Math.floor(f/5)%2)*p);
+    }
+    f++;
+    if (f > 200) clearInterval(t);
+  }, 80);
+}
 </script>
 </body>
 </html>
